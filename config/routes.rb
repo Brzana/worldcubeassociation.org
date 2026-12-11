@@ -93,6 +93,10 @@ Rails.application.routes.draw do
 
     patch 'user_preference/notifications' => 'competitions#update_user_notifications', as: :update_user_notifications
 
+    get 'logo' => 'competitions#logo_data', as: :logo_data
+    patch 'logo' => 'competitions#update_logo', as: :update_logo
+    delete 'logo' => 'competitions#destroy_logo', as: :destroy_logo
+
     get 'results/podiums' => 'competitions#show_podiums'
     get 'results/all' => 'competitions#show_all_results'
     get 'results/by_person' => 'competitions#show_results_by_person'

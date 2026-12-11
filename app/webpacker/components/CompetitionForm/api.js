@@ -4,6 +4,7 @@ import { fetchJsonOrError } from '../../lib/requests/fetchWithAuthenticityToken'
 import {
   competitionAnnouncementDataUrl,
   competitionConfirmationDataUrl,
+  competitionLogoUrl,
   competitionUserPreferencesUrl,
 } from '../../lib/requests/routes.js.erb';
 
@@ -39,6 +40,18 @@ export function useUserPreferences(competitionId) {
   return useQuery({
     queryKey: userPreferencesQueryKey(competitionId),
     queryFn: () => fetchJsonOrError(competitionUserPreferencesUrl(competitionId))
+      .then((raw) => raw.data),
+  });
+}
+
+export function logoDataQueryKey(competitionId) {
+  return ['logo-data', competitionId];
+}
+
+export function useLogoData(competitionId) {
+  return useQuery({
+    queryKey: logoDataQueryKey(competitionId),
+    queryFn: () => fetchJsonOrError(competitionLogoUrl(competitionId))
       .then((raw) => raw.data),
   });
 }

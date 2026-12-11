@@ -816,6 +816,12 @@ RSpec.describe Competition do
       expect(scramble1.reload.competition_id).to eq "NewID2015"
     end
 
+    it "changes the competition_id of the logo" do
+      logo = create(:competition_logo, competition: competition)
+      competition.update_attribute(:id, "NewID2015")
+      expect(logo.reload.competition_id).to eq "NewID2015"
+    end
+
     it "changes the competition_id of competition_events" do
       old_comp_events = competition.competition_events
 

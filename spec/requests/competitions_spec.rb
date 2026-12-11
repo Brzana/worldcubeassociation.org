@@ -465,6 +465,89 @@ RSpec.describe "competitions" do
     end
   end
 
+  describe "competition logo" do
+    let(:png_logo) { Rack::Test::UploadedFile.new('spec/support/logo.png', 'image/png') }
+    let(:jpeg_logo) { Rack::Test::UploadedFile.new('spec/support/logo.jpg', 'image/jpeg') }
+    let(:pdf_file) { Rack::Test::UploadedFile.new('spec/support/bylaws.pdf', 'application/pdf') }
+
+    context "when signed in as a delegate of the competition" do
+      before { sign_in competition.delegates.first }
+
+      it "returns the current logo" do
+        create(:competition_logo, competition: competition)
+
+        get competition_logo_data_path(competition)
+
+        expect(response).to be_successful
+        expect(response.parsed_body["logoUrl"]).to include("logo.png")
+      end
+
+      it "returns no logo when none was uploaded" do
+        get competition_logo_data_path(competition)
+
+        expect(response.parsed_body).to eq({ "logoUrl" => nil })
+      end
+
+      it "uploads a logo" do
+        patch competition_update_logo_path(competition), params: { image: png_logo }
+
+        expect(response).to be_successful
+        expect(response.parsed_body.dig("data", "logoUrl")).to include("logo.png")
+        expect(competition.reload.logo.image.filename.to_s).to eq "logo.png"
+      end
+
+      it "replaces an existing logo" do
+        existing_logo = create(:competition_logo, competition: competition)
+
+        patch competition_update_logo_path(competition), params: { image: jpeg_logo }
+
+        expect(response).to be_successful
+        expect(competition.reload.logo.id).to eq existing_logo.id
+        expect(competition.logo.image.filename.to_s).to eq "logo.jpg"
+      end
+
+      it "rejects a file that is not an image and keeps the existing logo" do
+        create(:competition_logo, competition: competition)
+
+        patch competition_update_logo_path(competition), params: { image: pdf_file }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["errors"]).to be_an(Array).and be_present
+        expect(competition.reload.logo.image.filename.to_s).to eq "logo.png"
+      end
+
+      it "removes the logo" do
+        create(:competition_logo, competition: competition)
+
+        delete competition_destroy_logo_path(competition)
+
+        expect(response).to be_successful
+        expect(response.parsed_body.dig("data", "logoUrl")).to be_nil
+        expect(competition.reload.logo).to be_nil
+      end
+    end
+
+    context "when signed in as a user who does not manage the competition" do
+      before { sign_in create(:user) }
+
+      it "cannot upload a logo" do
+        patch competition_update_logo_path(competition), params: { image: png_logo }
+
+        expect(response).to have_http_status(:forbidden)
+        expect(competition.reload.logo).to be_nil
+      end
+
+      it "cannot remove the logo" do
+        create(:competition_logo, competition: competition)
+
+        delete competition_destroy_logo_path(competition)
+
+        expect(response).to have_http_status(:forbidden)
+        expect(competition.reload.logo).to be_present
+      end
+    end
+  end
+
   describe "GET #connect_payment_integration" do
     before do
       sign_in competition.delegates.first

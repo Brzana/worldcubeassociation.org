@@ -22,6 +22,7 @@ class Competition < ApplicationRecord
   has_many :media, class_name: "CompetitionMedium", dependent: :delete_all
   has_many :tabs, -> { order(:display_order) }, dependent: :delete_all, class_name: "CompetitionTab", inverse_of: :competition
   has_one :delegate_report, dependent: :destroy
+  has_one :logo, class_name: "CompetitionLogo", dependent: :destroy
   has_one :waiting_list, dependent: :destroy, as: :holder
   has_many :competition_venues, dependent: :destroy
   has_many :venue_countries, -> { distinct }, through: :competition_venues, source: :country
@@ -701,6 +702,7 @@ class Competition < ApplicationRecord
              'competitors',
              'competitor_users',
              'delegate_report',
+             'logo',
              'competition_delegates',
              'competition_events',
              'competition_organizers',
@@ -2316,6 +2318,7 @@ class Competition < ApplicationRecord
     :tabs,
     :championships,
     :competition_venues,
+    { logo: { image_attachment: :blob } },
     { delegates: [*V1_INFO_TEAM_MEMBER_INCLUDES, { roles: %i[metadata group] }], organizers: V1_INFO_TEAM_MEMBER_INCLUDES },
   ].freeze
 
@@ -2344,6 +2347,7 @@ class Competition < ApplicationRecord
       "short_name" => short_name,
       "status" => status,
       "information" => information,
+      "logo_url" => logo&.url,
       "website" => website,
       "contact" => contact.presence,
       "start_date" => start_date,
@@ -2588,6 +2592,12 @@ class Competition < ApplicationRecord
   def form_user_preferences(for_user)
     {
       isReceivingNotifications: self.receiving_registration_emails?(for_user.id),
+    }
+  end
+
+  def form_logo_data
+    {
+      logoUrl: logo&.url,
     }
   end
 

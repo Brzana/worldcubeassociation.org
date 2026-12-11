@@ -1654,6 +1654,7 @@ en:
       bookmarked_explanation: "Competitions that you've bookmarked on the WCA site. We'll send you an email 24 hours before registration opens."
     #context: on the competition's information page
     competition_info:
+      logo_alt: "Logo of %{competition_name}"
       #context: used on the pdf export
       pdf:
         terms_and_abbr: "Technical terms and abbreviations"
@@ -1950,6 +1951,11 @@ en:
         calculated: "The estimated WCA Dues for %{limit} competitors are %{estimate}"
         per_competitor: "The estimated WCA Dues per competitor are %{estimate}"
         ajax_error: "There is an error with Dues estimation, possibly because there are no available exchange rates for the selected currency."
+      logo:
+        title: "Competition logo"
+        upload: "Upload a logo"
+        hint: "The logo is shown on the competition page and saved as soon as you pick an image. It is resized to fit within 500×500 pixels."
+        remove: "Remove logo"
       labels:
         admin:
           is_confirmed: "Do not let organizers edit this competition"

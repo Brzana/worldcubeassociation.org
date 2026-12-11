@@ -233,6 +233,22 @@ RSpec.describe "API v1 Competitions" do
       expect(response.parsed_body["competition_series_ids"]).to eq [earlier_competition.id, later_competition.id]
     end
 
+    it "returns the uploaded logo" do
+      create(:competition_logo, competition: competition)
+
+      get api_v1_competition_path(competition)
+
+      expect(response.parsed_body["logo_url"]).to include("logo.png")
+    end
+
+    it "returns no logo when none was uploaded, even if the information contains an image" do
+      image_competition = create(:competition, :visible, information: "![Banner](https://example.com/banner.png)")
+
+      get api_v1_competition_path(image_competition)
+
+      expect(response.parsed_body).to include("logo_url" => nil)
+    end
+
     it "returns no contact when the organizers left it blank" do
       blank_contact_competition = create(:competition, :visible, contact: "")
 

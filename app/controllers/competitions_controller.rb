@@ -740,6 +740,36 @@ class CompetitionsController < ApplicationController
     render json: { status: "ok", data: competition.form_user_preferences(current_user) }
   end
 
+  before_action -> { require_user_permission(:can_manage_competition?, competition_from_params) }, only: [:logo_data]
+  def logo_data
+    competition = competition_from_params
+
+    render json: competition.form_logo_data
+  end
+
+  # The logo is managed separately from the main competition form, because that form is submitted
+  #   as JSON (and validated against a JSON schema), which cannot carry file uploads.
+  before_action -> { require_user_permission(:can_manage_competition?, competition_from_params) }, only: [:update_logo]
+  def update_logo
+    competition = competition_from_params
+
+    logo = competition.logo || competition.build_logo
+    logo.image = params.require(:image)
+
+    return render status: :unprocessable_content, json: { errors: logo.errors.full_messages } unless logo.save
+
+    render json: { status: "ok", data: competition.form_logo_data }
+  end
+
+  before_action -> { require_user_permission(:can_manage_competition?, competition_from_params) }, only: [:destroy_logo]
+  def destroy_logo
+    competition = competition_from_params
+
+    competition.logo&.destroy!
+
+    render json: { status: "ok", data: competition.reload.form_logo_data }
+  end
+
   def my_competitions
     @my_competitions, @my_registrations = current_user.my_competitions
   end

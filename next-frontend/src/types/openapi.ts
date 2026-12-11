@@ -1503,6 +1503,12 @@ export interface components {
             status: "unconfirmed" | "confirmed" | "announced" | "results_pending" | "results_posted" | "hidden" | "cancelled";
             /** @example First WCA World Championship */
             information: string | null;
+            /**
+             * Format: uri
+             * @description The logo uploaded by the organizers, resized to fit within 500x500 pixels. Null if none was uploaded.
+             * @example https://www.worldcubeassociation.org/rails/active_storage/representations/redirect/abc/logo.png
+             */
+            logo_url: string | null;
             /** @example https://cubingusa.org/worlds */
             website: string | null;
             /**

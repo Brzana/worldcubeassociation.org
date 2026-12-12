@@ -21,7 +21,7 @@ import Errored from '../components/Requests/Errored';
 import useSaveAction from '../lib/hooks/useSaveAction';
 import UserAvatar from '../components/UserAvatar';
 import useCheckboxState from '../lib/hooks/useCheckboxState';
-import { avatarImageTypes } from '../lib/wca-data.js.erb';
+import { webImageTypes } from '../lib/wca-data.js.erb';
 
 function EditAvatar({
   userId,
@@ -63,7 +63,7 @@ function EditAvatar({
   const isValidContentType = useMemo(() => {
     if (!userUploadedImage) return true;
 
-    return avatarImageTypes.includes(userUploadedImage.type);
+    return webImageTypes.includes(userUploadedImage.type);
   }, [userUploadedImage]);
 
   const workingThumbnail = useMemo(() => ({

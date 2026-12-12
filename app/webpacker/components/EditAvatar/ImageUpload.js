@@ -9,7 +9,7 @@ import I18n from '../../lib/i18n';
 import useCheckboxState from '../../lib/hooks/useCheckboxState';
 import useInputState from '../../lib/hooks/useInputState';
 import useToggleButtonState from '../../lib/hooks/useToggleButtonState';
-import { avatarImageTypes } from '../../lib/wca-data.js.erb';
+import { webImageTypes } from '../../lib/wca-data.js.erb';
 
 function ImageUpload({
   uploadDisabled,
@@ -74,7 +74,7 @@ function ImageUpload({
             required
             label={I18n.t('activerecord.attributes.user.pending_avatar')}
             type="file"
-            accept={avatarImageTypes.join(', ')}
+            accept={webImageTypes.join(', ')}
             value={selectedFile}
             onChange={handleSelectedImage}
           />

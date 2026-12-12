@@ -1954,7 +1954,7 @@ en:
       logo:
         title: "Competition logo"
         upload: "Upload a logo"
-        hint: "The logo is shown on the competition page and saved as soon as you pick an image. It is resized to fit within 500×500 pixels."
+        hint: "The logo is shown on the competition page and saved as soon as you pick an image. It is resized to fit within 500×500 pixels. Without an uploaded logo, the first image in the competition information is shown instead."
         remove: "Remove logo"
       labels:
         admin:
